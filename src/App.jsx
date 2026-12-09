@@ -8,6 +8,7 @@ import SolarSystemScene from './components/SolarSystemScene';
 import HUD from './components/HUD';
 import PlanetFocusOverlay from './components/PlanetFocusOverlay';
 import ExplorerMenu from './components/ExplorerMenu';
+import HandControls from './components/HandControls';
 
 export default function App() {
   const [selectedId, setSelectedId] = useState(null);
@@ -24,6 +25,9 @@ export default function App() {
   const [asteroidDensity, setAsteroidDensity] = useState(1200);
 
   const planetPositionsRef = useRef(new Map());
+  const gestureRef = useRef({
+  hand: null,
+});
 
   const selectedBody = useMemo(
     () => (selectedId ? getBodyById(selectedId) : null),
@@ -93,6 +97,7 @@ export default function App() {
   return (
     <main className="solaris-app">
       <SolarSystemScene
+      gestureRef={gestureRef}
         selectedId={selectedId}
         hoveredId={hoveredId}
         categoryVisibility={categoryVisibility}
@@ -146,6 +151,7 @@ export default function App() {
         onSelectBody={handleSelectBody}
         onClose={() => setIsExplorerOpen(false)}
       />
+      <HandControls gestureRef={gestureRef} />
     </main>
   );
 }

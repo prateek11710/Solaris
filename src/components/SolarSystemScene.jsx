@@ -30,6 +30,7 @@ export default function SolarSystemScene({
   onSelect,
   onHoverChange,
   planetPositionsRef,
+   gestureRef,
 }) {
   const isFocused = selectedId !== null;
   const showPlanets = categoryVisibility.planets;
@@ -250,10 +251,11 @@ export default function SolarSystemScene({
         )}
 
         <CameraController
-          selectedId={selectedId}
-          resetSignal={resetSignal}
-          planetPositionsRef={planetPositionsRef}
-        />
+  selectedId={selectedId}
+  resetSignal={resetSignal}
+  planetPositionsRef={planetPositionsRef}
+  gestureRef={gestureRef}
+/>
       </Canvas>
     </div>
   );

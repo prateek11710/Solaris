@@ -53,9 +53,11 @@ export default function CameraController({
   selectedId,
   resetSignal,
   planetPositionsRef,
+  gestureRef,
   transitionDuration = DEFAULT_TRANSITION_DURATION,
 }) {
   const controlsRef = useRef();
+  const previousHandRef = useRef(null);
   const { camera, size } = useThree();
 
   const transitionRef = useRef(createTransitionState());
@@ -151,6 +153,50 @@ export default function CameraController({
     if (!controls) return;
 
     const dt = Math.min(delta, 0.05);
+    // SOLARIS: Open-palm gesture camera rotation
+const hand = gestureRef?.current?.hand;
+
+if (hand && hand.length >= 21 && !transitionRef.current.active) {
+  const wrist = hand[0];
+  const middleFingerBase = hand[9];
+
+  // Approximate palm centre
+  const palmX = (wrist.x + middleFingerBase.x) / 2;
+  const palmY = (wrist.y + middleFingerBase.y) / 2;
+
+  const previous = previousHandRef.current;
+
+ if (previous) {
+  const moveX = palmX - previous.x;
+  const moveY = palmY - previous.y;
+
+  if (Math.abs(moveX) > 0.009 || Math.abs(moveY) > 0.009) {
+    const offset = camera.position.clone().sub(controls.target);
+
+    const yaw = -moveX * 4.5;
+    const pitch = -moveY * 4.5;
+
+    // Horizontal rotation
+    offset.applyAxisAngle(
+      new THREE.Vector3(0, 1, 0),
+      yaw
+    );
+
+    // Vertical rotation
+    const right = new THREE.Vector3()
+      .setFromMatrixColumn(camera.matrix, 0)
+      .normalize();
+
+    offset.applyAxisAngle(right, pitch);
+
+    camera.position.copy(controls.target).add(offset);
+  }
+}
+
+  previousHandRef.current = { x: palmX, y: palmY };
+} else {
+  previousHandRef.current = null;
+}
     const transition = transitionRef.current;
 
     // Relax minDistance during transitions so OrbitControls.update() never snaps mid-flight
