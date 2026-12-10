@@ -122,6 +122,19 @@ const openPalm =
   ringOpen &&
   pinkyOpen &&
   thumbOpen;
+// Index finger pointing gesture
+const isPointing =
+  indexOpen &&
+  !middleOpen &&
+  !ringOpen &&
+  !pinkyOpen;
+
+gestureRef.current.pointing = isPointing;
+
+gestureRef.current.pointerPoint = isPointing
+  ? { x: lm[8].x, y: lm[8].y }
+  : null;
+
 
 gestureRef.current.hand = smoothLandmarks;
 gestureRef.current.openPalm = openPalm;
@@ -138,7 +151,10 @@ gestureRef.current.palm = {
               gestureRef.current.openPalm = false;
 gestureRef.current.palm = null;
               setHandDetected(false);
+             gestureRef.current.pointing = false;
+gestureRef.current.pointerPoint = null;
             }
+          
 
             drawLandmarks();
           }

@@ -226,11 +226,12 @@ export default function Planet({
       >
         <group rotation={[0, 0, tiltRad]}>
           <mesh
-            ref={surfaceRef}
-            onClick={handleClick}
-            onPointerOver={handlePointerOver}
-            onPointerOut={handlePointerOut}
-          >
+  ref={surfaceRef}
+  userData={{ bodyId: planet.id }}
+  onClick={handleClick}
+  onPointerOver={handlePointerOver}
+  onPointerOut={handlePointerOut}
+>
             <sphereGeometry args={[planet.radius, 64, 48]} />
             <meshStandardMaterial
               ref={surfaceMatRef}

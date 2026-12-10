@@ -142,10 +142,11 @@ export default function NaturalSatellite({
           Math.sin(moon.initialAngle) * b,
         ]}
       >
-        <mesh
-          ref={meshRef}
-          scale={moon.scale || [1, 1, 1]}
-          onClick={(ev) => {
+       <mesh
+  ref={meshRef}
+  userData={{ bodyId: moon.id }}
+  scale={moon.scale || [1, 1, 1]}
+  onClick={(ev) => {
             ev.stopPropagation();
             onSelect(moon.id);
           }}

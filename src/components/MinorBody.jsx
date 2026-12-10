@@ -101,6 +101,7 @@ export default function MinorBody({
       >
         <mesh
           ref={meshRef}
+          userData={{ bodyId: body.id }}
           scale={body.scale || [1, 1, 1]}
           onClick={(ev) => {
             ev.stopPropagation();
@@ -120,6 +121,7 @@ export default function MinorBody({
 
         {/* Enlarged invisible hit volume so small asteroids stay easy to click */}
         <mesh
+        userData={{ bodyId: body.id }}
           onClick={(ev) => {
             ev.stopPropagation();
             onSelect(body.id);

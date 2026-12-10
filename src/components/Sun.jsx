@@ -214,6 +214,7 @@ export default function Sun({
 
       <mesh
         ref={meshRef}
+        userData={{ bodyId: sunData.id }}
         onClick={(e) => {
           e.stopPropagation();
           onSelect(sunData.id);

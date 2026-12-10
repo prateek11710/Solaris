@@ -169,6 +169,7 @@ export default function Comet({
         {/* Solid rocky/icy comet nucleus */}
         <mesh
           ref={nucleusRef}
+          userData={{ bodyId: comet.id }}
           scale={[1.35, 0.9, 0.85]}
           onClick={(ev) => {
             ev.stopPropagation();
@@ -236,6 +237,7 @@ export default function Comet({
 
         {/* Enlarged invisible hit volume so the tiny comet nucleus stays easy to click */}
         <mesh
+        userData={{ bodyId: comet.id }}
           onClick={(ev) => {
             ev.stopPropagation();
             onSelect(comet.id);

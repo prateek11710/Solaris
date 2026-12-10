@@ -13,6 +13,7 @@ import MinorBody from './MinorBody';
 import Comet from './Comet';
 import InstancedBelt from './InstancedBelt';
 import CameraController from './CameraController';
+import GestureSelectionController from './GestureSelectionController';
 
 const ASTEROID_PALETTE = ['#6b6762', '#8a8278', '#57534e', '#a39b8e'];
 const KUIPER_PALETTE = ['#64748b', '#93c5fd', '#cbd5e1', '#7dd3fc'];
@@ -255,6 +256,10 @@ export default function SolarSystemScene({
   resetSignal={resetSignal}
   planetPositionsRef={planetPositionsRef}
   gestureRef={gestureRef}
+/>
+<GestureSelectionController
+  gestureRef={gestureRef}
+  onSelect={onSelect}
 />
       </Canvas>
     </div>

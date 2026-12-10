@@ -114,6 +114,7 @@ export default function DwarfPlanet({
         <group rotation={[0, 0, tiltRad]}>
           <mesh
             ref={meshRef}
+            userData={{ bodyId: dwarf.id }}
             scale={dwarf.scale || [1, 1, 1]}
             onClick={(ev) => {
               ev.stopPropagation();
@@ -150,6 +151,7 @@ export default function DwarfPlanet({
 
         {/* Enlarged invisible hit volume so tiny dwarf planets stay easy to click */}
         <mesh
+        userData={{ bodyId: dwarf.id }}
           onClick={(ev) => {
             ev.stopPropagation();
             onSelect(dwarf.id);
