@@ -58,6 +58,7 @@ export default function CameraController({
 }) {
   const controlsRef = useRef();
   const previousHandRef = useRef(null);
+  const smoothMovementRef = useRef({ x: 0, y: 0 });
   const { camera, size } = useThree();
 
   const transitionRef = useRef(createTransitionState());
@@ -153,50 +154,73 @@ export default function CameraController({
     if (!controls) return;
 
     const dt = Math.min(delta, 0.05);
-    // SOLARIS: Open-palm gesture camera rotation
-const hand = gestureRef?.current?.hand;
 
-if (hand && hand.length >= 21 && !transitionRef.current.active) {
+
+// SOLARIS: Smooth open-palm swipe camera rotation
+const hand = gestureRef?.current?.hand;
+const openPalm = gestureRef?.current?.openPalm;
+
+if (
+  hand &&
+  hand.length >= 21 &&
+  openPalm &&
+  !transitionRef.current.active
+) {
   const wrist = hand[0];
   const middleFingerBase = hand[9];
 
-  // Approximate palm centre
   const palmX = (wrist.x + middleFingerBase.x) / 2;
   const palmY = (wrist.y + middleFingerBase.y) / 2;
 
   const previous = previousHandRef.current;
 
- if (previous) {
-  const moveX = palmX - previous.x;
-  const moveY = palmY - previous.y;
+  if (previous) {
+    const rawX = palmX - previous.x;
+    const rawY = palmY - previous.y;
 
-  if (Math.abs(moveX) > 0.009 || Math.abs(moveY) > 0.009) {
+    // Ignore tiny tracking fluctuations
+    const deadzone = 0.002;
+
+    const moveX = Math.abs(rawX) > deadzone ? rawX : 0;
+    const moveY = Math.abs(rawY) > deadzone ? rawY : 0;
+
+    // Smooth camera movement
+    const filter = 0.40;
+
+    smoothMovementRef.current.x +=
+      (moveX - smoothMovementRef.current.x) * filter;
+
+    smoothMovementRef.current.y +=
+      (moveY - smoothMovementRef.current.y) * filter;
+
     const offset = camera.position.clone().sub(controls.target);
 
-    const yaw = -moveX * 4.5;
-    const pitch = -moveY * 4.5;
+    const yaw = -smoothMovementRef.current.x * 5.0;
+    const pitch = -smoothMovementRef.current.y * 5.0;
 
-    // Horizontal rotation
     offset.applyAxisAngle(
       new THREE.Vector3(0, 1, 0),
       yaw
     );
 
-    // Vertical rotation
+    camera.updateMatrixWorld();
+
     const right = new THREE.Vector3()
-      .setFromMatrixColumn(camera.matrix, 0)
+      .setFromMatrixColumn(camera.matrixWorld, 0)
       .normalize();
 
     offset.applyAxisAngle(right, pitch);
 
     camera.position.copy(controls.target).add(offset);
   }
-}
 
   previousHandRef.current = { x: palmX, y: palmY };
 } else {
   previousHandRef.current = null;
+  smoothMovementRef.current.x = 0;
+  smoothMovementRef.current.y = 0;
 }
+
     const transition = transitionRef.current;
 
     // Relax minDistance during transitions so OrbitControls.update() never snaps mid-flight

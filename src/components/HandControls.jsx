@@ -18,7 +18,7 @@ export default function HandControls({ gestureRef }) {
     let smoothLandmarks = null;
     let workerReady = false;
 
-    const smoothing = 0.85;
+    const smoothing = 0.96;
 
     async function start() {
       try {
@@ -68,22 +68,75 @@ export default function HandControls({ gestureRef }) {
             busy = false;
 
             if (landmarks) {
-              if (!smoothLandmarks) {
-                smoothLandmarks = landmarks.map(point => ({ ...point }));
-              } else {
-                smoothLandmarks = landmarks.map((point, i) => ({
-                  x: smoothLandmarks[i].x * smoothing + point.x * (1 - smoothing),
-                  y: smoothLandmarks[i].y * smoothing + point.y * (1 - smoothing),
-                  z: smoothLandmarks[i].z * smoothing + point.z * (1 - smoothing),
-                }));
-              }
+             
+if (!smoothLandmarks) {
+  smoothLandmarks = landmarks.map(point => ({ ...point }));
+} else {
+  smoothLandmarks = landmarks.map((point, i) => {
+    const previous = smoothLandmarks[i];
 
-              gestureRef.current.hand = smoothLandmarks;
+    const distance = Math.hypot(
+      point.x - previous.x,
+      point.y - previous.y,
+      point.z - previous.z
+    );
+
+    // Smooth tiny fluctuations, respond faster to real movement
+    const alpha = Math.min(
+      0.75,
+      Math.max(0.35, distance * 12)
+    );
+
+    return {
+      x: previous.x + (point.x - previous.x) * alpha,
+      y: previous.y + (point.y - previous.y) * alpha,
+      z: previous.z + (point.z - previous.z) * alpha,
+    };
+  });
+}
+
+const lm = smoothLandmarks;
+
+// Check whether the four fingers are extended
+const indexOpen = lm[8].y < lm[6].y;
+const middleOpen = lm[12].y < lm[10].y;
+const ringOpen = lm[16].y < lm[14].y;
+const pinkyOpen = lm[20].y < lm[18].y;
+
+// Check whether the thumb is spread away from the palm
+const thumbSpread = Math.hypot(
+  lm[4].x - lm[5].x,
+  lm[4].y - lm[5].y
+);
+
+const palmWidth = Math.hypot(
+  lm[5].x - lm[17].x,
+  lm[5].y - lm[17].y
+);
+
+const thumbOpen = thumbSpread > palmWidth * 0.8;
+
+const openPalm =
+  indexOpen &&
+  middleOpen &&
+  ringOpen &&
+  pinkyOpen &&
+  thumbOpen;
+
+gestureRef.current.hand = smoothLandmarks;
+gestureRef.current.openPalm = openPalm;
+
+gestureRef.current.palm = {
+  x: (lm[0].x + lm[9].x) / 2,
+  y: (lm[0].y + lm[9].y) / 2,
+};
 
               setHandDetected(true);
             } else {
               smoothLandmarks = null;
               gestureRef.current.hand = null;
+              gestureRef.current.openPalm = false;
+gestureRef.current.palm = null;
               setHandDetected(false);
             }
 
