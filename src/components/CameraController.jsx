@@ -54,11 +54,15 @@ export default function CameraController({
   resetSignal,
   planetPositionsRef,
   gestureRef,
+  onResetView,
   transitionDuration = DEFAULT_TRANSITION_DURATION,
 }) {
   const controlsRef = useRef();
   const previousHandRef = useRef(null);
   const smoothMovementRef = useRef({ x: 0, y: 0 });
+  const zoomVelocityRef = useRef(0);
+  const fistStartRef = useRef(null);
+const fistTriggeredRef = useRef(false);
   const { camera, size } = useThree();
 
   const transitionRef = useRef(createTransitionState());
@@ -154,6 +158,55 @@ export default function CameraController({
     if (!controls) return;
 
     const dt = Math.min(delta, 0.05);
+    // SOLARIS: Fist gesture to return to overview
+const isFist = gestureRef?.current?.back;
+
+if (isFist) {
+  if (fistStartRef.current === null) {
+    fistStartRef.current = 0;
+  }
+
+  fistStartRef.current += dt;
+
+  if (
+    fistStartRef.current >= 2.0 &&
+    !fistTriggeredRef.current
+  ) {
+    fistTriggeredRef.current = true;
+    onResetView?.();
+  }
+} else {
+  fistStartRef.current = null;
+  fistTriggeredRef.current = false;
+}
+    // SOLARIS: Gesture-controlled smooth zoom
+const zoomGesture = gestureRef?.current?.zoom;
+
+const zoomDirection =
+  zoomGesture === 'in' ? 1 :
+  zoomGesture === 'out' ? -1 : 0;
+
+const zoomTarget = zoomDirection * 35;
+
+zoomVelocityRef.current +=
+  (zoomTarget - zoomVelocityRef.current) * Math.min(1, dt * 5);
+
+if (zoomDirection !== 0 && !transitionRef.current.active) {
+  const offset = camera.position.clone().sub(controlsRef.current.target);
+
+  const zoomFactor = Math.exp(-zoomVelocityRef.current * dt * 0.035);
+
+  offset.multiplyScalar(zoomFactor);
+
+  const distance = THREE.MathUtils.clamp(
+    offset.length(),
+    activeMinDistance,
+    210
+  );
+
+  offset.setLength(distance);
+  camera.position.copy(controlsRef.current.target).add(offset);
+}
 
 
 // SOLARIS: Smooth open-palm swipe camera rotation

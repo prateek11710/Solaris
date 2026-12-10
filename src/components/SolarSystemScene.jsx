@@ -29,6 +29,7 @@ export default function SolarSystemScene({
   timeScale,
   resetSignal,
   onSelect,
+  onResetView,
   onHoverChange,
   planetPositionsRef,
    gestureRef,
@@ -256,6 +257,7 @@ export default function SolarSystemScene({
   resetSignal={resetSignal}
   planetPositionsRef={planetPositionsRef}
   gestureRef={gestureRef}
+  onResetView={onResetView}
 />
 <GestureSelectionController
   gestureRef={gestureRef}
