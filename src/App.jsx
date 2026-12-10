@@ -108,6 +108,7 @@ export default function App() {
         timeScale={timeScale}
         resetSignal={resetSignal}
         onSelect={handleSelectBody}
+        onResetView={handleResetView}
         onHoverChange={setHoveredId}
         planetPositionsRef={planetPositionsRef}
       />

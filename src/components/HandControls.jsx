@@ -115,6 +115,23 @@ const palmWidth = Math.hypot(
 );
 
 const thumbOpen = thumbSpread > palmWidth * 0.8;
+// Zoom gestures
+const zoomIn =
+  thumbOpen && indexOpen && middleOpen && !ringOpen && !pinkyOpen;
+
+const zoomOut =
+  thumbOpen && !indexOpen && !middleOpen && !ringOpen && pinkyOpen;
+
+  // Back gesture: closed fist
+const isFist =
+  !indexOpen &&
+  !middleOpen &&
+  !ringOpen &&
+  !pinkyOpen;
+
+gestureRef.current.back = isFist;
+
+gestureRef.current.zoom = zoomIn ? 'in' : zoomOut ? 'out' : null;
 
 const openPalm =
   indexOpen &&
@@ -122,12 +139,13 @@ const openPalm =
   ringOpen &&
   pinkyOpen &&
   thumbOpen;
-// Index finger pointing gesture
+// Peace sign: cursor control
 const isPointing =
   indexOpen &&
-  !middleOpen &&
+  middleOpen &&
   !ringOpen &&
-  !pinkyOpen;
+  !pinkyOpen &&
+  !thumbOpen;
 
 gestureRef.current.pointing = isPointing;
 
@@ -149,6 +167,8 @@ gestureRef.current.palm = {
               smoothLandmarks = null;
               gestureRef.current.hand = null;
               gestureRef.current.openPalm = false;
+              gestureRef.current.zoom = null;
+              gestureRef.current.back = false;
 gestureRef.current.palm = null;
               setHandDetected(false);
              gestureRef.current.pointing = false;
