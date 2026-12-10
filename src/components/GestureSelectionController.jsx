@@ -82,7 +82,7 @@ export default function GestureSelectionController({ gestureRef, onSelect }) {
         dwellTimeRef.current += delta;
 
         // Select after holding for 0.8 seconds.
-        if (dwellTimeRef.current >= 0.8) {
+       if (dwellTimeRef.current >= 0.5) {
           selectedRef.current = true;
           onSelect?.(hoveredBodyId);
         }
