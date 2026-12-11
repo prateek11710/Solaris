@@ -169,7 +169,7 @@ if (isFist) {
   fistStartRef.current += dt;
 
   if (
-    fistStartRef.current >= 0.9 &&
+    fistStartRef.current >= 1.3 &&
     !fistTriggeredRef.current
   ) {
     fistTriggeredRef.current = true;
